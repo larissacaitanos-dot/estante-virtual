@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Cover from './Cover'
+import Bookcase from './Bookcase'
 
 const FILTERS = [['read', 'Lidos'], ['reading', 'Lendo'], ['want', 'Quero ler'], ['all', 'Todos']]
 const SORTS = {
@@ -10,11 +11,22 @@ const SORTS = {
   pages: ['Páginas', (a, b) => (b.pages || 0) - (a.pages || 0)],
 }
 
-export default function Shelf({ books, onOpen, genre, setGenre, onAdd }) {
+export default function Shelf({ books, onOpen, genre, setGenre, onAdd, arrivingId }) {
   const [status, setStatus] = useState('read')
+  const [mode, setMode] = useState(() => localStorage.getItem('estante:view') || 'spines')
+  useEffect(() => localStorage.setItem('estante:view', mode), [mode])
   const [sort, setSort] = useState('recent')
   const [q, setQ] = useState('')
   const [favOnly, setFavOnly] = useState(false)
+
+  // livro recém-adicionado: garante que ele apareça na prateleira visível
+  useEffect(() => {
+    const b = books.find((x) => x.id === arrivingId)
+    if (!b) return
+    setStatus((s) => (s === 'all' || s === b.status ? s : b.status))
+    setQ(''); setFavOnly(false)
+    if (genre && b.genre !== genre) setGenre('')
+  }, [arrivingId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const counts = useMemo(() => {
     const c = { all: books.length, read: 0, reading: 0, want: 0 }
@@ -57,6 +69,10 @@ export default function Shelf({ books, onOpen, genre, setGenre, onAdd }) {
         </div>
         <div className="toolbar-right">
           <input className="search small" placeholder="Procurar na estante" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="segmented small view-toggle" role="radiogroup" aria-label="Visualização">
+            <button className={mode === 'spines' ? 'on' : ''} onClick={() => setMode('spines')} title="Lombadas">▥</button>
+            <button className={mode === 'covers' ? 'on' : ''} onClick={() => setMode('covers')} title="Capas">▦</button>
+          </div>
           <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Ordenar">
             {Object.entries(SORTS).map(([k, [v]]) => <option key={k} value={k}>{v}</option>)}
           </select>
@@ -73,10 +89,12 @@ export default function Shelf({ books, onOpen, genre, setGenre, onAdd }) {
         ))}
       </div>
 
-      {shown.length === 0 ? <p className="muted center pad">Nenhum livro com esses filtros.</p> : (
+      {shown.length === 0 ? <p className="muted center pad">Nenhum livro com esses filtros.</p> : mode === 'spines' ? (
+        <Bookcase books={shown} onOpen={onOpen} arrivingId={arrivingId} />
+      ) : (
         <div className="shelf">
           {shown.map((b) => (
-            <button key={b.id} className="book" onClick={() => onOpen(b.id)} title={`${b.title}${b.author ? ' — ' + b.author : ''}`}>
+            <button key={b.id} className={`book ${b.id === arrivingId ? 'arrive' : ''}`} onClick={() => onOpen(b.id)} title={`${b.title}${b.author ? ' — ' + b.author : ''}`}>
               <Cover book={b} />
               {b.status === 'reading' && b.pages > 0 && (
                 <span className="mini-progress"><span style={{ width: `${Math.min(100, (b.current_page || 0) / b.pages * 100)}%` }} /></span>

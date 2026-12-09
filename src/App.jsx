@@ -29,6 +29,7 @@ function Library({ user }) {
   const [openId, setOpenId] = useState(null)
   const [genre, setGenre] = useState('')
   const [toast, setToast] = useState('')
+  const [arrivingId, setArrivingId] = useState(null)
   const [menu, setMenu] = useState(false)
   const importInput = useRef(null)
 
@@ -58,6 +59,9 @@ function Library({ user }) {
         .insert({ ...data, ...(cover && { cover_url: cover }) }).select().single()
       if (error) throw error
       setBooks((bs) => [row, ...bs])
+      setView('shelf')
+      setArrivingId(row.id)
+      setTimeout(() => setArrivingId((id) => (id === row.id ? null : id)), 2600)
       say(`“${row.title}” na estante`)
     } catch (e) { say('Não foi possível salvar: ' + e.message); throw e }
   }, [user.id])
@@ -138,7 +142,7 @@ function Library({ user }) {
 
       <main className="content">
         {loading ? <p className="muted center pad">Carregando…</p> : view === 'shelf'
-          ? <Shelf books={books} onOpen={setOpenId} genre={genre} setGenre={setGenre} onAdd={() => setAdding(true)} />
+          ? <Shelf books={books} onOpen={setOpenId} arrivingId={arrivingId} genre={genre} setGenre={setGenre} onAdd={() => setAdding(true)} />
           : <Stats books={books} goals={goals} onSetGoal={setGoal} onOpen={setOpenId}
               onGenre={(g) => { setGenre(g); setView('shelf') }} />}
       </main>

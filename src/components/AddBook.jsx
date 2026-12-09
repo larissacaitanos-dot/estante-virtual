@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Sheet from './Sheet'
 import BookForm from './BookForm'
-import { searchBooks, lookupIsbn } from '../lookup'
+import { searchBooks, lookupIsbn, enrichBook } from '../lookup'
 import { resizeImage, readCoverText } from '../image'
 
 const Scanner = lazy(() => import('./Scanner'))
@@ -50,6 +50,22 @@ export default function AddBook({ onClose, onSave, extraGenres }) {
     setDraft(b || { isbn: code, title: '' })
   }, [])
 
+  const [picking, setPicking] = useState(false)
+  async function pick(r) {
+    setPicking(true)
+    const timeout = new Promise((res) => setTimeout(() => res(null), 9000))
+    const e = await Promise.race([enrichBook(r).catch(() => null), timeout])
+    setPicking(false)
+    const { _g, _ol, ...base } = r
+    setDraft(e ? {
+      ...base,
+      pages: e.pages || base.pages,
+      genre: e.genre || base.genre,
+      isbn: base.isbn || e.isbn,
+      cover_url: base.cover_url || e.cover_url,
+    } : base)
+  }
+
   async function onPhoto(e) {
     const f = e.target.files?.[0]
     if (!f) return
@@ -78,11 +94,11 @@ export default function AddBook({ onClose, onSave, extraGenres }) {
       </Sheet>
     )
 
-  const list = (
+  const list = picking ? <p className="muted center pad">Conferindo páginas e gênero…</p> : (
     <ul className="results">
       {results.map((r, i) => (
         <li key={i}>
-          <button onClick={() => setDraft(r)}>
+          <button onClick={() => pick(r)} disabled={picking}>
             {r.cover_url ? <img src={r.cover_url} alt="" loading="lazy" /> : <span className="thumb-blank" />}
             <span className="r-text">
               <strong>{r.title}</strong>

@@ -8,6 +8,7 @@ import Shelf from './components/Shelf'
 import Stats from './components/Stats'
 import AddBook from './components/AddBook'
 import BookDetail from './components/BookDetail'
+import Review from './components/Review'
 
 export default function App() {
   const [themeId, setThemeId] = useTheme()
@@ -41,6 +42,7 @@ function Library({ user, themeId, setThemeId }) {
   const [toast, setToast] = useState('')
   const [arrivingId, setArrivingId] = useState(null)
   const [menu, setMenu] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
   const importInput = useRef(null)
 
   const say = (t) => { setToast(t); setTimeout(() => setToast(''), 3500) }
@@ -146,6 +148,7 @@ function Library({ user, themeId, setThemeId }) {
                       title={t.name} aria-label={`Tema ${t.name}`} style={{ background: t.color }} />
                   ))}
                 </div>
+                <button onClick={() => { setReviewing(true); setMenu(false) }} disabled={!books.length}>Revisar gêneros e páginas</button>
                 <button onClick={exportCSV}>Exportar CSV</button>
                 <button onClick={() => importInput.current.click()}>Importar CSV (Goodreads)</button>
                 <button onClick={() => supabase.auth.signOut()}>Sair</button>
@@ -168,6 +171,7 @@ function Library({ user, themeId, setThemeId }) {
       {adding && <AddBook onClose={() => setAdding(false)} onSave={addBook} extraGenres={extraGenres} />}
       {open && <BookDetail key={open.id} book={open} onClose={() => setOpenId(null)}
         onUpdate={updateBook} onDelete={deleteBook} extraGenres={extraGenres} />}
+      {reviewing && <Review books={books} onClose={() => setReviewing(false)} onApply={updateBook} />}
       {toast && <div className="toast">{toast}</div>}
     </div>
   )

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { GENRES } from '../genres'
 import Stars from './Stars'
 import Cover from './Cover'
+import { MonthPicker, GenrePicker } from './Pickers'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -22,7 +23,6 @@ export default function BookForm({ initial = {}, onSubmit, onCancel, submitLabel
   const fileUrl = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file])
   useEffect(() => () => fileUrl && URL.revokeObjectURL(fileUrl), [fileUrl])
 
-  const genres = [...new Set([...GENRES, ...extraGenres])].sort((a, z) => a.localeCompare(z, 'pt'))
 
   function setStatus(s) {
     setB((x) => ({
@@ -79,13 +79,7 @@ export default function BookForm({ initial = {}, onSubmit, onCancel, submitLabel
       <div className="form-fields">
         <label>Título<input value={b.title} onChange={set('title')} required autoFocus={!b.title} /></label>
         <label>Autor(a)<input value={b.author || ''} onChange={set('author')} /></label>
-        <div className="row2">
-          <label>Páginas<input type="number" inputMode="numeric" min="0" value={b.pages || ''} onChange={set('pages')} /></label>
-          <label>Gênero
-            <input list="genre-list" value={b.genre || ''} onChange={set('genre')} placeholder="Escolha ou digite" />
-            <datalist id="genre-list">{genres.map((g) => <option key={g} value={g} />)}</datalist>
-          </label>
-        </div>
+        <label>Páginas<input type="number" inputMode="numeric" min="0" value={b.pages || ''} onChange={set('pages')} /></label>
 
         <div className="segmented" role="radiogroup">
           {Object.entries(STATUS).map(([k, v]) => (
@@ -93,18 +87,14 @@ export default function BookForm({ initial = {}, onSubmit, onCancel, submitLabel
           ))}
         </div>
 
-        {b.status !== 'want' && (
-          <div className="row2">
-            <label>Comecei em<input type="date" value={b.started_at || ''} onChange={set('started_at')} /></label>
-            {b.status === 'read'
-              ? <label>Terminei em<input type="date" value={b.finished_at || ''} onChange={set('finished_at')} /></label>
-              : <label>Estou na página<input type="number" inputMode="numeric" min="0" value={b.current_page || ''} onChange={set('current_page')} /></label>}
-          </div>
-        )}
-
         {b.status === 'read' && (
           <div className="field-inline"><span>Avaliação</span><Stars value={b.rating} onChange={set('rating')} /></div>
         )}
+        {b.status === 'read' && <MonthPicker value={b.finished_at} onChange={(d) => setB((x) => ({ ...x, finished_at: d }))} />}
+        {b.status === 'reading' && (
+          <label>Estou na página<input type="number" inputMode="numeric" min="0" value={b.current_page || ''} onChange={set('current_page')} /></label>
+        )}
+        <GenrePicker value={b.genre || ''} extra={extraGenres} onChange={(g) => setB((x) => ({ ...x, genre: g }))} />
 
         <label>Anotações<textarea rows="3" value={b.notes || ''} onChange={set('notes')} placeholder="O que achou, citações favoritas…" /></label>
 

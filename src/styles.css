@@ -526,3 +526,29 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .14em; color: v
 }
 @media (max-width: 400px) { .top .logo { display: none; } }
 @media (prefers-reduced-motion: reduce) { .w-body, .w-body > * { animation: none; } }
+
+/* ===== seletores de mês e gênero ===== */
+.picker { display: grid; gap: 8px; margin: 14px 0 4px; text-align: left; }
+.picker-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.year-step { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); letter-spacing: 0; }
+.year-step b { font-weight: 500; font-size: 15px; min-width: 40px; text-align: center; }
+.year-step button { width: 28px; height: 28px; border-radius: 50%; font-size: 18px; line-height: 1; }
+.year-step button:hover:not(:disabled) { background: var(--soft); }
+.year-step button:disabled { opacity: .25; }
+.month-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.month-grid button {
+  border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 0; font-size: 14px; transition: background .12s, border-color .12s;
+}
+.month-grid button:hover:not(:disabled) { border-color: var(--ink); }
+.month-grid button.on { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.month-grid button:disabled { opacity: .3; cursor: default; }
+.genre-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.genre-chips > button { border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+.genre-chips > button:hover { border-color: var(--ink); }
+.genre-chips > button.on { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.genre-chips > button.add { border-style: dashed; color: var(--muted); }
+.genre-new { display: flex; gap: 4px; }
+.genre-new input { padding: 4px 12px; border-radius: 999px; width: 150px; font-size: 14px; }
+.genre-new button { border-radius: 999px; padding: 4px 12px; background: var(--btn-bg); color: var(--btn-fg); font-size: 13px; }
+.detail-info .segmented { margin-top: 12px; }
+@media (max-width: 640px) { .month-grid { gap: 5px; } .month-grid button { padding: 9px 0; } }

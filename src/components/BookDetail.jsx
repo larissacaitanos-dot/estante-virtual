@@ -3,6 +3,7 @@ import Sheet from './Sheet'
 import Cover from './Cover'
 import Stars from './Stars'
 import BookForm, { STATUS } from './BookForm'
+import { MonthPicker, GenrePicker } from './Pickers'
 
 const fmt = (d) => (d ? new Date(d + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const days = (a, b) => (a && b ? Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5) + 1) : null)
@@ -35,6 +36,14 @@ export default function BookDetail({ book, onClose, onUpdate, onDelete, extraGen
             <Stars value={book.rating || 0} size={30} onChange={readOnly ? undefined : (r) => onUpdate(book.id, { rating: r || null })} />
           </div>
 
+          {!readOnly && book.status === 'read' && (
+            <MonthPicker value={book.finished_at} onChange={(d) => onUpdate(book.id, { finished_at: d })} />
+          )}
+          {!readOnly && (
+            <GenrePicker value={book.genre || ''} extra={extraGenres}
+              onChange={(g) => onUpdate(book.id, { genre: g || null })} />
+          )}
+
           {readOnly ? <p className="status-label">{STATUS[book.status]}</p> : <div className="segmented small">
             {Object.entries(STATUS).map(([k, v]) => (
               <button key={k} className={book.status === k ? 'on' : ''}
@@ -65,9 +74,9 @@ export default function BookDetail({ book, onClose, onUpdate, onDelete, extraGen
 
           <dl className="facts">
             {book.pages && <><dt>Páginas</dt><dd>{book.pages}</dd></>}
-            {book.genre && <><dt>Gênero</dt><dd>{book.genre}</dd></>}
+            {readOnly && book.genre && <><dt>Gênero</dt><dd>{book.genre}</dd></>}
             {book.started_at && <><dt>Comecei</dt><dd>{fmt(book.started_at)}</dd></>}
-            {book.finished_at && <><dt>Terminei</dt><dd>{fmt(book.finished_at)}</dd></>}
+            {readOnly && book.finished_at && <><dt>Terminei</dt><dd>{fmt(book.finished_at)}</dd></>}
             {took && <><dt>Tempo</dt><dd>{took} dia{took > 1 ? 's' : ''}{book.pages ? ` · ${Math.round(book.pages / took)} p/dia` : ''}</dd></>}
             {book.isbn && <><dt>ISBN</dt><dd>{book.isbn}</dd></>}
           </dl>

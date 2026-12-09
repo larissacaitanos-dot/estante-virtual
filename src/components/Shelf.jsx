@@ -13,7 +13,7 @@ const SORTS = {
   pages: ['Páginas', (a, b) => (b.pages || 0) - (a.pages || 0)],
 }
 
-export default function Shelf({ books, onOpen, genre, setGenre, onAdd, arrivingId }) {
+export default function Shelf({ books, onOpen, genre, setGenre, onAdd, arrivingId, readOnly, heroLines = ['Minha', 'estante'] }) {
   const [status, setStatus] = useState('read')
   const [mode, setMode] = useState(() => localStorage.getItem('estante:view') || 'spines')
   useEffect(() => localStorage.setItem('estante:view', mode), [mode])
@@ -50,6 +50,13 @@ export default function Shelf({ books, onOpen, genre, setGenre, onAdd, arrivingI
     .filter((b) => !term || `${b.title} ${b.author || ''}`.toLowerCase().includes(term))
     .sort(SORTS[sort][1])
 
+  if (!books.length && readOnly)
+    return (
+      <div className="empty">
+        <Hero lines={heroLines} script="ainda vazia" />
+        <DemoShelf count={4} />
+      </div>
+    )
   if (!books.length)
     return (
       <div className="empty">
@@ -62,7 +69,7 @@ export default function Shelf({ books, onOpen, genre, setGenre, onAdd, arrivingI
 
   return (
     <section>
-      <Hero lines={['Minha', 'estante']}
+      <Hero lines={heroLines}
         script={`${counts.read} ${counts.read === 1 ? 'livro lido' : 'livros lidos'}`} />
       <div className="toolbar">
         <div className="segmented">

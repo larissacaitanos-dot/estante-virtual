@@ -9,6 +9,27 @@ import Stats from './components/Stats'
 import AddBook from './components/AddBook'
 import BookDetail from './components/BookDetail'
 import Review from './components/Review'
+import Friends from './components/Friends'
+import FriendView from './components/FriendView'
+import Wrapped from './components/Wrapped'
+
+// convite: ?amigo=usuario (guardado até a pessoa entrar)
+const params = new URLSearchParams(location.search)
+if (params.get('amigo')) {
+  sessionStorage.setItem('estante:invite', params.get('amigo'))
+  history.replaceState(null, '', location.pathname)
+}
+
+function ThemeSwitch({ themeId, setThemeId }) {
+  return (
+    <div className="theme-switch" role="radiogroup" aria-label="Cor do app">
+      {Object.entries(THEMES).map(([id, t]) => (
+        <button key={id} role="radio" aria-checked={id === themeId} className={id === themeId ? 'on' : ''}
+          onClick={() => setThemeId(id)} title={t.name} aria-label={t.name} style={{ background: t.color }} />
+      ))}
+    </div>
+  )
+}
 
 export default function App() {
   const [themeId, setThemeId] = useTheme()
@@ -27,7 +48,7 @@ function Root({ themeId, setThemeId }) {
     return () => data.subscription.unsubscribe()
   }, [])
   if (session === undefined) return <div className="loading">estante</div>
-  if (!session) return <Auth />
+  if (!session) return <Auth themeSwitch={<ThemeSwitch themeId={themeId} setThemeId={setThemeId} />} />
   return <Library user={session.user} themeId={themeId} setThemeId={setThemeId} />
 }
 
@@ -43,9 +64,14 @@ function Library({ user, themeId, setThemeId }) {
   const [arrivingId, setArrivingId] = useState(null)
   const [menu, setMenu] = useState(false)
   const [reviewing, setReviewing] = useState(false)
+  const [friend, setFriend] = useState(null)
+  const [wrappedYear, setWrappedYear] = useState(null)
+  const [invite, setInvite] = useState(() => sessionStorage.getItem('estante:invite'))
+  useEffect(() => { if (invite) setView('friends') }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const inviteUsed = useCallback(() => { sessionStorage.removeItem('estante:invite'); setInvite(null) }, [])
   const importInput = useRef(null)
 
-  const say = (t) => { setToast(t); setTimeout(() => setToast(''), 3500) }
+  const say = useCallback((t) => { setToast(t); setTimeout(() => setToast(''), 3500) }, [])
 
   useEffect(() => {
     ;(async () => {
@@ -130,24 +156,20 @@ function Library({ user, themeId, setThemeId }) {
   return (
     <div className="app">
       <header className="top">
-        <h1 className="logo" onClick={() => setView('shelf')}>estante</h1>
+        <h1 className="logo" onClick={() => { setView('shelf'); setFriend(null) }}>estante</h1>
         <nav className="views">
           <button className={view === 'shelf' ? 'on' : ''} onClick={() => setView('shelf')}>Livros</button>
           <button className={view === 'stats' ? 'on' : ''} onClick={() => setView('stats')}>Meu ano</button>
+          <button className={view === 'friends' ? 'on' : ''} onClick={() => { setView('friends'); setFriend(null) }}>Amigos</button>
         </nav>
         <div className="top-right">
+          <ThemeSwitch themeId={themeId} setThemeId={setThemeId} />
           <button className="btn add-btn" onClick={() => setAdding(true)}><span>+</span><em> Adicionar</em></button>
           <div className="menu-wrap">
             <button className="icon-btn" onClick={() => setMenu((m) => !m)} aria-label="Menu">⋯</button>
             {menu && (
               <div className="menu" onMouseLeave={() => setMenu(false)}>
                 <p className="muted small">{user.email}</p>
-                <div className="theme-pick" role="radiogroup" aria-label="Tema de cores">
-                  {Object.entries(THEMES).map(([id, t]) => (
-                    <button key={id} className={id === themeId ? 'on' : ''} onClick={() => setThemeId(id)}
-                      title={t.name} aria-label={`Tema ${t.name}`} style={{ background: t.color }} />
-                  ))}
-                </div>
                 <button onClick={() => { setReviewing(true); setMenu(false) }} disabled={!books.length}>Revisar gêneros e páginas</button>
                 <button onClick={exportCSV}>Exportar CSV</button>
                 <button onClick={() => importInput.current.click()}>Importar CSV (Goodreads)</button>
@@ -162,8 +184,12 @@ function Library({ user, themeId, setThemeId }) {
       <main className="content">
         {loading ? <p className="muted center pad">Carregando…</p> : view === 'shelf'
           ? <Shelf books={books} onOpen={setOpenId} arrivingId={arrivingId} genre={genre} setGenre={setGenre} onAdd={() => setAdding(true)} />
-          : <Stats books={books} goals={goals} onSetGoal={setGoal} onOpen={setOpenId}
-              onGenre={(g) => { setGenre(g); setView('shelf') }} />}
+          : view === 'stats'
+            ? <Stats books={books} goals={goals} onSetGoal={setGoal} onOpen={setOpenId} onWrapped={setWrappedYear}
+                onGenre={(g) => { setGenre(g); setView('shelf') }} />
+            : friend
+              ? <FriendView friend={friend} onBack={() => setFriend(null)} />
+              : <Friends user={user} invite={invite} onInviteUsed={inviteUsed} onOpenFriend={setFriend} say={say} />}
       </main>
 
       <button className="fab" onClick={() => setAdding(true)} aria-label="Adicionar livro">+</button>
@@ -171,6 +197,7 @@ function Library({ user, themeId, setThemeId }) {
       {adding && <AddBook onClose={() => setAdding(false)} onSave={addBook} extraGenres={extraGenres} />}
       {open && <BookDetail key={open.id} book={open} onClose={() => setOpenId(null)}
         onUpdate={updateBook} onDelete={deleteBook} extraGenres={extraGenres} />}
+      {wrappedYear && <Wrapped books={books} year={wrappedYear} self onClose={() => setWrappedYear(null)} />}
       {reviewing && <Review books={books} onClose={() => setReviewing(false)} onApply={updateBook} />}
       {toast && <div className="toast">{toast}</div>}
     </div>

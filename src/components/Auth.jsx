@@ -3,7 +3,7 @@ import { supabase } from '../supabase'
 import Hero from './Hero'
 import DemoShelf from './DemoShelf'
 
-export default function Auth() {
+export default function Auth({ themeSwitch }) {
   const [mode, setMode] = useState('in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,7 +24,7 @@ export default function Auth() {
 
   return (
     <main className="auth">
-      <h1 className="logo">estante</h1>
+      <div className="auth-top"><h1 className="logo">estante</h1>{themeSwitch}</div>
       <Hero lines={['A estante', 'está cheia']} script="de histórias" />
       <p className="muted">Todos os livros que você leu, num só lugar.</p>
       <form onSubmit={submit}>

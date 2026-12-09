@@ -7,7 +7,7 @@ import BookForm, { STATUS } from './BookForm'
 const fmt = (d) => (d ? new Date(d + 'T12:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const days = (a, b) => (a && b ? Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5) + 1) : null)
 
-export default function BookDetail({ book, onClose, onUpdate, onDelete, extraGenres }) {
+export default function BookDetail({ book, onClose, onUpdate, onDelete, extraGenres, readOnly }) {
   const [editing, setEditing] = useState(false)
   const [page, setPage] = useState(book.current_page || 0)
 
@@ -32,10 +32,10 @@ export default function BookDetail({ book, onClose, onUpdate, onDelete, extraGen
           {book.author && <p className="muted">{book.author}</p>}
 
           <div className="detail-stars">
-            <Stars value={book.rating || 0} size={30} onChange={(r) => onUpdate(book.id, { rating: r || null })} />
+            <Stars value={book.rating || 0} size={30} onChange={readOnly ? undefined : (r) => onUpdate(book.id, { rating: r || null })} />
           </div>
 
-          <div className="segmented small">
+          {readOnly ? <p className="status-label">{STATUS[book.status]}</p> : <div className="segmented small">
             {Object.entries(STATUS).map(([k, v]) => (
               <button key={k} className={book.status === k ? 'on' : ''}
                 onClick={() => onUpdate(book.id, {
@@ -45,9 +45,12 @@ export default function BookDetail({ book, onClose, onUpdate, onDelete, extraGen
                   current_page: k === 'read' ? book.pages || 0 : book.current_page,
                 })}>{v}</button>
             ))}
-          </div>
+          </div>}
 
-          {book.status === 'reading' && book.pages > 0 && (
+          {readOnly && book.status === 'reading' && book.pages > 0 && (
+            <div className="bar"><span style={{ width: `${pct}%` }} /></div>
+          )}
+          {!readOnly && book.status === 'reading' && book.pages > 0 && (
             <div className="progress-edit">
               <div className="between"><span>Página {page} de {book.pages}</span><span>{pct}%</span></div>
               <input type="range" min="0" max={book.pages} value={page}
@@ -71,13 +74,13 @@ export default function BookDetail({ book, onClose, onUpdate, onDelete, extraGen
 
           {book.notes && <p className="notes">{book.notes}</p>}
 
-          <div className="actions">
+          {!readOnly && <div className="actions">
             <button className="btn ghost" onClick={() => onUpdate(book.id, { favorite: !book.favorite })}>
               {book.favorite ? '♥ Favorito' : '♡ Favoritar'}
             </button>
             <button className="btn ghost" onClick={() => setEditing(true)}>Editar</button>
             <button className="btn ghost danger" onClick={() => confirm(`Remover "${book.title}" da estante?`) && onDelete(book.id)}>Remover</button>
-          </div>
+          </div>}
         </div>
       </div>
     </Sheet>

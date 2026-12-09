@@ -5,7 +5,7 @@ import Hero from './Hero'
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const n = (x) => x.toLocaleString('pt-BR')
 
-export default function Stats({ books, goals, onSetGoal, onOpen, onGenre }) {
+export default function Stats({ books, goals, onSetGoal, onOpen, onGenre, onWrapped, readOnly, owner }) {
   const now = new Date()
   const thisYear = now.getFullYear()
   const years = useMemo(() => {
@@ -58,7 +58,14 @@ export default function Stats({ books, goals, onSetGoal, onOpen, onGenre }) {
 
   return (
     <section className="stats">
-      <Hero lines={['Meu ano', 'de leitura']} script={`em ${year}`} />
+      <Hero lines={readOnly ? ['O ano de', owner] : ['Meu ano', 'de leitura']} script={`em ${year}`} />
+      {onWrapped && (
+        <button className="wrapped-cta" onClick={() => onWrapped(year)}>
+          <span className="wc-script">{readOnly ? 'a' : 'sua'}</span>
+          <span className="wc-title">Retrospectiva {year}</span>
+          <span className="wc-sub">{readOnly ? `Veja o ano de ${owner} em livros` : 'Seu ano em livros, pronto para compartilhar'} →</span>
+        </button>
+      )}
       {years.length > 1 && <div className="year-picker">
         {years.map((y) => <button key={y} className={y === year ? 'on' : ''} onClick={() => setYear(y)}>{y}</button>)}
       </div>}
@@ -73,7 +80,7 @@ export default function Stats({ books, goals, onSetGoal, onOpen, onGenre }) {
       <div className="card goal">
         <div className="between">
           <h3>Meta de leitura {year}</h3>
-          <button className="link-btn" onClick={() => setEditingGoal((v) => !v)}>{goal ? 'Alterar' : 'Definir meta'}</button>
+          {!readOnly && <button className="link-btn" onClick={() => setEditingGoal((v) => !v)}>{goal ? 'Alterar' : 'Definir meta'}</button>}
         </div>
         {editingGoal && (
           <form className="isbn-row" onSubmit={saveGoal}>
@@ -91,7 +98,7 @@ export default function Stats({ books, goals, onSetGoal, onOpen, onGenre }) {
               {read.length >= goal && ' · meta batida! 🎉'}
             </p>
           </>
-        ) : !editingGoal && <p className="muted">Defina quantos livros quer ler neste ano.</p>}
+        ) : !editingGoal && <p className="muted">{readOnly ? 'Sem meta definida para este ano.' : 'Defina quantos livros quer ler neste ano.'}</p>}
       </div>
 
       <div className="card">

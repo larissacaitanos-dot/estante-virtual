@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import Cover from './Cover'
+import Hero from './Hero'
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const n = (x) => x.toLocaleString('pt-BR')
@@ -57,9 +58,10 @@ export default function Stats({ books, goals, onSetGoal, onOpen, onGenre }) {
 
   return (
     <section className="stats">
-      <div className="year-picker">
+      <Hero lines={['Meu ano', 'de leitura']} script={`em ${year}`} />
+      {years.length > 1 && <div className="year-picker">
         {years.map((y) => <button key={y} className={y === year ? 'on' : ''} onClick={() => setYear(y)}>{y}</button>)}
-      </div>
+      </div>}
 
       <div className="kpis">
         <div><strong>{read.length}</strong><span>livros lidos</span></div>
@@ -101,7 +103,7 @@ export default function Stats({ books, goals, onSetGoal, onOpen, onGenre }) {
               <div key={i} className={`col ${future ? 'future' : ''}`} title={`${m.name}: ${n(m.pages)} páginas, ${m.list.length} livro(s)`}>
                 <span className="col-val">{m.pages ? n(m.pages) : ''}</span>
                 <span className="col-bar" style={{ height: `${(m.pages / maxPages) * 100}%` }} />
-                <span className="col-books">{m.list.length ? '•'.repeat(Math.min(m.list.length, 5)) + (m.list.length > 5 ? '+' : '') : ''}</span>
+                <span className="col-books">{m.list.length ? '●'.repeat(Math.min(m.list.length, 5)) + (m.list.length > 5 ? '+' : '') : ''}</span>
                 <span className="col-label">{m.name.slice(0, 3)}</span>
               </div>
             )

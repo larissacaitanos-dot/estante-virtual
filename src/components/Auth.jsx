@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../supabase'
+import Hero from './Hero'
+import DemoShelf from './DemoShelf'
 
 export default function Auth() {
   const [mode, setMode] = useState('in')
@@ -22,7 +24,8 @@ export default function Auth() {
 
   return (
     <main className="auth">
-      <h1 className="logo serif">Estante</h1>
+      <h1 className="logo">estante</h1>
+      <Hero lines={['A estante', 'está cheia']} script="de histórias" />
       <p className="muted">Todos os livros que você leu, num só lugar.</p>
       <form onSubmit={submit}>
         <input type="email" placeholder="E-mail" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -39,6 +42,7 @@ export default function Auth() {
           ? <button className="link-btn" onClick={() => { setMode('in'); setMsg('') }}>Já tenho conta</button>
           : <button className="link-btn" onClick={() => { setMode('up'); setMsg('') }}>Criar conta</button>}
       </div>
+      <DemoShelf />
     </main>
   )
 }

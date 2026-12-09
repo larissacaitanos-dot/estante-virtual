@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, uploadCover } from './supabase'
 import { resizeImage } from './image'
 import { parseCSV, rowsToBooks, booksToCSV } from './csv'
+import { THEMES, ThemeProvider, useTheme } from './theme'
 import Auth from './components/Auth'
 import Shelf from './components/Shelf'
 import Stats from './components/Stats'
@@ -9,18 +10,27 @@ import AddBook from './components/AddBook'
 import BookDetail from './components/BookDetail'
 
 export default function App() {
+  const [themeId, setThemeId] = useTheme()
+  return (
+    <ThemeProvider value={THEMES[themeId]}>
+      <Root themeId={themeId} setThemeId={setThemeId} />
+    </ThemeProvider>
+  )
+}
+
+function Root({ themeId, setThemeId }) {
   const [session, setSession] = useState(undefined)
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
-  if (session === undefined) return <div className="loading">Estante</div>
+  if (session === undefined) return <div className="loading">estante</div>
   if (!session) return <Auth />
-  return <Library user={session.user} />
+  return <Library user={session.user} themeId={themeId} setThemeId={setThemeId} />
 }
 
-function Library({ user }) {
+function Library({ user, themeId, setThemeId }) {
   const [books, setBooks] = useState([])
   const [goals, setGoals] = useState({})
   const [loading, setLoading] = useState(true)
@@ -118,7 +128,7 @@ function Library({ user }) {
   return (
     <div className="app">
       <header className="top">
-        <h1 className="logo serif" onClick={() => setView('shelf')}>Estante</h1>
+        <h1 className="logo" onClick={() => setView('shelf')}>estante</h1>
         <nav className="views">
           <button className={view === 'shelf' ? 'on' : ''} onClick={() => setView('shelf')}>Livros</button>
           <button className={view === 'stats' ? 'on' : ''} onClick={() => setView('stats')}>Meu ano</button>
@@ -130,6 +140,12 @@ function Library({ user }) {
             {menu && (
               <div className="menu" onMouseLeave={() => setMenu(false)}>
                 <p className="muted small">{user.email}</p>
+                <div className="theme-pick" role="radiogroup" aria-label="Tema de cores">
+                  {Object.entries(THEMES).map(([id, t]) => (
+                    <button key={id} className={id === themeId ? 'on' : ''} onClick={() => setThemeId(id)}
+                      title={t.name} aria-label={`Tema ${t.name}`} style={{ background: t.color }} />
+                  ))}
+                </div>
                 <button onClick={exportCSV}>Exportar CSV</button>
                 <button onClick={() => importInput.current.click()}>Importar CSV (Goodreads)</button>
                 <button onClick={() => supabase.auth.signOut()}>Sair</button>

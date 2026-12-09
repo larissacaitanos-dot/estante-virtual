@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import Cover from './Cover'
 import Bookcase from './Bookcase'
+import Hero from './Hero'
+import DemoShelf from './DemoShelf'
 
 const FILTERS = [['read', 'Lidos'], ['reading', 'Lendo'], ['want', 'Quero ler'], ['all', 'Todos']]
 const SORTS = {
@@ -51,14 +53,17 @@ export default function Shelf({ books, onOpen, genre, setGenre, onAdd, arrivingI
   if (!books.length)
     return (
       <div className="empty">
-        <p className="serif big">Sua estante está vazia.</p>
+        <Hero lines={['Sua estante', 'te espera']} script="vamos começar?" />
         <p className="muted">Adicione o primeiro livro buscando pelo nome, escaneando o código de barras ou fotografando a capa.</p>
         <button className="btn" onClick={onAdd}>Adicionar livro</button>
+        <DemoShelf count={5} />
       </div>
     )
 
   return (
     <section>
+      <Hero lines={['Minha', 'estante']}
+        script={`${counts.read} ${counts.read === 1 ? 'livro lido' : 'livros lidos'}`} />
       <div className="toolbar">
         <div className="segmented">
           {FILTERS.map(([k, v]) => (
@@ -96,6 +101,10 @@ export default function Shelf({ books, onOpen, genre, setGenre, onAdd, arrivingI
           {shown.map((b) => (
             <button key={b.id} className={`book ${b.id === arrivingId ? 'arrive' : ''}`} onClick={() => onOpen(b.id)} title={`${b.title}${b.author ? ' — ' + b.author : ''}`}>
               <Cover book={b} />
+              <span className="book-cap">
+                <strong>{b.title}</strong>
+                {b.author && <em>{b.author}</em>}
+              </span>
               {b.status === 'reading' && b.pages > 0 && (
                 <span className="mini-progress"><span style={{ width: `${Math.min(100, (b.current_page || 0) / b.pages * 100)}%` }} /></span>
               )}

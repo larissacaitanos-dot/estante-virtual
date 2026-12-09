@@ -14,13 +14,10 @@ export default function Auth() {
     setBusy(true); setMsg('')
     const { error, data } = mode === 'in'
       ? await supabase.auth.signInWithPassword({ email, password })
-      : mode === 'up'
-        ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } })
-        : await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } })
+      : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirect } })
     setBusy(false)
     if (error) return setMsg(traduz(error.message))
     if (mode === 'up' && !data.session) setMsg('Conta criada! Confirme pelo link que enviamos para o seu e-mail.')
-    if (mode === 'link') setMsg('Enviamos um link de acesso para o seu e-mail.')
   }
 
   return (
@@ -29,20 +26,18 @@ export default function Auth() {
       <p className="muted">Todos os livros que você leu, num só lugar.</p>
       <form onSubmit={submit}>
         <input type="email" placeholder="E-mail" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        {mode !== 'link' && (
-          <input type="password" placeholder="Senha (mín. 6 caracteres)" minLength={6} required
-            autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-            value={password} onChange={(e) => setPassword(e.target.value)} />
-        )}
+        <input type="password" placeholder="Senha (mín. 6 caracteres)" minLength={6} required
+          autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+          value={password} onChange={(e) => setPassword(e.target.value)} />
         <button className="btn" disabled={busy}>
-          {busy ? '…' : mode === 'in' ? 'Entrar' : mode === 'up' ? 'Criar conta' : 'Enviar link'}
+          {busy ? '…' : mode === 'in' ? 'Entrar' : 'Criar conta'}
         </button>
       </form>
       {msg && <p className="msg">{msg}</p>}
       <div className="auth-links">
-        {mode !== 'in' && <button className="link-btn" onClick={() => setMode('in')}>Já tenho conta</button>}
-        {mode !== 'up' && <button className="link-btn" onClick={() => setMode('up')}>Criar conta</button>}
-        {mode !== 'link' && <button className="link-btn" onClick={() => setMode('link')}>Entrar sem senha</button>}
+        {mode === 'up'
+          ? <button className="link-btn" onClick={() => { setMode('in'); setMsg('') }}>Já tenho conta</button>
+          : <button className="link-btn" onClick={() => { setMode('up'); setMsg('') }}>Criar conta</button>}
       </div>
     </main>
   )
